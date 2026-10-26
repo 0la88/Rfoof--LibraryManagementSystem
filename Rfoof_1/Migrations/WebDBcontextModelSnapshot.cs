@@ -9,7 +9,7 @@ using Rfoof_1.Data;
 
 namespace Rfoof_1.Migrations
 {
-    [DbContext(typeof(WebDBcontext))]
+    [DbContext(typeof(WebDBContext))]
     partial class WebDBcontextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)
@@ -44,6 +44,22 @@ namespace Rfoof_1.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Authors");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            DateOfBirth = "1896",
+                            Name = "F. Scott Fitzgerald",
+                            Nationality = "American"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            DateOfBirth = "1926",
+                            Name = "Harper Lee",
+                            Nationality = "American"
+                        });
                 });
 
             modelBuilder.Entity("Rfoof_1.Models.Book", b =>
@@ -123,6 +139,22 @@ namespace Rfoof_1.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Classic Literature",
+                            IsActive = true,
+                            Name = "Classics"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Fictional Novels",
+                            IsActive = true,
+                            Name = "Novels"
+                        });
                 });
 
             modelBuilder.Entity("Rfoof_1.Models.Reader", b =>
@@ -148,6 +180,22 @@ namespace Rfoof_1.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Readers");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Email = "ali@test.com",
+                            Name = "Ali",
+                            Phone = "0100000000"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Email = "mona@test.com",
+                            Name = "Mona",
+                            Phone = "0110000000"
+                        });
                 });
 
             modelBuilder.Entity("Rfoof_1.Models.Book", b =>

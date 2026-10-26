@@ -11,16 +11,16 @@ namespace Rfoof_1.Models
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal price { get; set; }
-        public Author Author { get; set; }
+        public Author? Author { get; set; }
         [ForeignKey(nameof(Author))]
         public int AuthorId { get; set; }
 
-        public Category Category { get; set; }
+        public Category? Category { get; set; }
         [ForeignKey(nameof(Category))]
         public int CategoryId { get; set; }
 
 
-        public Reader Reader { get; set; }
+        public Reader? Reader { get; set; }
         [ForeignKey(nameof(Reader))]
         public int? ReaderId { get; set; }
     }

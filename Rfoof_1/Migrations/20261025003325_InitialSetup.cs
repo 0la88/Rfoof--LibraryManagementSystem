@@ -2,10 +2,12 @@
 
 #nullable disable
 
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
+
 namespace Rfoof_1.Migrations
 {
     /// <inheritdoc />
-    public partial class init : Migration
+    public partial class InitialSetup : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -64,7 +66,7 @@ namespace Rfoof_1.Migrations
                     Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     price = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     AuthorId = table.Column<int>(type: "int", nullable: false),
-                    categoryId = table.Column<int>(type: "int", nullable: false),
+                    CategoryId = table.Column<int>(type: "int", nullable: false),
                     ReaderId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
@@ -77,8 +79,8 @@ namespace Rfoof_1.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Books_Categories_categoryId",
-                        column: x => x.categoryId,
+                        name: "FK_Books_Categories_CategoryId",
+                        column: x => x.CategoryId,
                         principalTable: "Categories",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -89,15 +91,51 @@ namespace Rfoof_1.Migrations
                         principalColumn: "Id");
                 });
 
+            migrationBuilder.InsertData(
+                table: "Authors",
+                columns: new[] { "Id", "DateOfBirth", "Name", "Nationality" },
+                values: new object[,]
+                {
+                    { 1, "1896", "F. Scott Fitzgerald", "American" },
+                    { 2, "1926", "Harper Lee", "American" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Categories",
+                columns: new[] { "Id", "Description", "IsActive", "Name" },
+                values: new object[,]
+                {
+                    { 1, "Classic Literature", true, "Classics" },
+                    { 2, "Fictional Novels", true, "Novels" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Readers",
+                columns: new[] { "Id", "Email", "Name", "Phone" },
+                values: new object[,]
+                {
+                    { 1, "ali@test.com", "Ali", "0100000000" },
+                    { 2, "mona@test.com", "Mona", "0110000000" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Books",
+                columns: new[] { "Id", "AuthorId", "CategoryId", "ReaderId", "Title", "price" },
+                values: new object[,]
+                {
+                    { 1, 1, 1, 1, "The Great Gatsby", 10.99m },
+                    { 2, 2, 2, 2, "To Kill a Mockingbird", 12.99m }
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_Books_AuthorId",
                 table: "Books",
                 column: "AuthorId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Books_categoryId",
+                name: "IX_Books_CategoryId",
                 table: "Books",
-                column: "categoryId");
+                column: "CategoryId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Books_ReaderId",
