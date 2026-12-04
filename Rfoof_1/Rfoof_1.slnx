@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="../Rfoof_MVC/Rfoof_MVC.csproj" Id="48a56b22-1f07-436b-b646-607db4a86048" />
   <Project Path="../WindowsFormsApp1/WindowsFormsApp1.csproj" Id="e163ee88-26bd-41e6-b62f-a185ac2eeca8" />
   <Project Path="Rfoof_1.csproj" />
 </Solution>
