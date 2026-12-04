@@ -10,7 +10,7 @@ namespace Rfoof_1.Models
         public string Title { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
-        public decimal price { get; set; }
+        public decimal Price { get; set; }
         public Author? Author { get; set; }
         [ForeignKey(nameof(Author))]
         public int AuthorId { get; set; }

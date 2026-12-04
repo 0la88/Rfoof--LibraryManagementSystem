@@ -1,4 +1,4 @@
-﻿namespace Rfoof_1.Models.Dtos
+﻿namespace Rfoof_1.Dtos.Book
 {
     public class BookDto
     {

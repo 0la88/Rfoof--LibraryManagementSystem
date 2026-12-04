@@ -1,12 +1,10 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Rfoof_1.Data;
-using Rfoof_1.Models;
-using Rfoof_1.Models.Mappers;
-using System.Collections;
-using Rfoof_1.Models.Dtos;
-using Rfoof_1.Models.Mappers;
+using Rfoof_1.Dtos.Book;
+using Rfoof_1.Filters;
+using Rfoof_1.Helpers;
+using Rfoof_1.Interfaces;
+using Rfoof_1.Mappers;
 
 namespace Rfoof_1.Controllers
 {
@@ -14,94 +12,60 @@ namespace Rfoof_1.Controllers
     [ApiController]
     public class BooksController : ControllerBase
     {
-        private readonly WebDBContext _context;
+        private readonly IBookRepository _bookRepo;
 
-        public BooksController(WebDBContext context)
+        public BooksController(IBookRepository bookRepo)
         {
-            _context = context;// by ref --> to edit by one way
+            _bookRepo = bookRepo;
         }
 
-       
-        [HttpGet("GetAllBooks")]
-        public async Task<IActionResult> GetAllBooks()
+        [HttpGet]
+        public async Task<IActionResult> GetAll([FromQuery] QueryObject query)
         {
-
-
-
-            //var Books = await _context.Books
-            //    .Select(b => BookMappers.toDto(b))
-            //    .ToListAsync();
-
-
-
-
-
-
-
-            List<Book> books = await _context.Books.ToListAsync();
-            List<BookDto> bookDTOs = new List<BookDto>();
-            foreach (var book in books)
-            {
-                bookDTOs.Add(BookMappers.toDto(book));
-            }
-
-            return Ok(bookDTOs);
+            var books = await _bookRepo.GetAllAsync(query);
+            var booksDto = books.Select(b => b.ToBookDto()).ToList();
+            return Ok(booksDto);
         }
 
         [HttpGet("{id}")]
-        public IActionResult GetBookById(int id)
+        public async Task<IActionResult> GetById([FromRoute] int id)
         {
-            //Book book = _context.Books.FirstOrDefault(b => b.Id == id);
-            Book book = _context.Books.Find(id);
-            if (book == null)
-            {
-                return NotFound($"Book with ID {id} not found.");
-            }
-            return Ok(book);
+            var book = await _bookRepo.GetByIdAsync(id);
+            if (book == null) return NotFound();
+
+            return Ok(book.ToBookDto());
         }
 
         [HttpPost]
-        public async Task<IActionResult> addNewbook(Book book)
+        [Authorize]
+        [ServiceFilter(typeof(ValidatorFilter<BookRequestDto>))]
+        public async Task<IActionResult> Create([FromBody] BookRequestDto bookDto)
         {
-            await _context.Books.AddAsync(book);
-            await _context.SaveChangesAsync ();
-            return Ok(book);
+            var bookModel = bookDto.ToBookFromCreateDto();
+            await _bookRepo.CreateAsync(bookModel);
+
+            return CreatedAtAction(nameof(GetById), new { id = bookModel.Id }, bookModel.ToBookDto());
         }
+
         [HttpPut("{id}")]
-        public async Task<IActionResult> updateBook(int id, Book newBook)
+        [Authorize]
+        [ServiceFilter(typeof(ValidatorFilter<BookRequestDto>))]
+        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] BookRequestDto updateDto)
         {
-            Book oldBook = _context.Books.Find(id);
-            if (oldBook == null)
-            {
-                return NotFound($"Book with ID {id} not found.");
-            }
-            //oldBook.Title = newBook.Title;
-            //oldBook.price = newBook.price;
-            //oldBook.AuthorId = newBook.AuthorId;
-            //oldBook.CategoryId = newBook.CategoryId;
-            //_context.SaveChanges();
-            _context.Books.Update(newBook);
-            await _context.SaveChangesAsync();
-            return Ok(newBook);
+            var bookModel = await _bookRepo.UpdateAsync(id, updateDto.ToBookFromCreateDto());
+            if (bookModel == null) return NotFound();
+
+            return Ok(bookModel.ToBookDto());
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteStockById(int id)
+        [Authorize]
+        public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            //Hard Delete 
-            //Stock stock = _context.Stocks.Find(id);
-            //_context.Stocks.Remove(stock);
-            //_context.SaveChanges();
+            var bookModel = await _bookRepo.DeleteAsync(id);
+            if (bookModel == null) return NotFound();
 
-            //Soft Delete
-            Book book = await _context.Books.FindAsync(id);
-            if (book == null)
-            {
-                return BadRequest($"Not Found Book With Id = {id}");//404
-            };
-            await _context.SaveChangesAsync();
-            return Ok(book);
+            return NoContent();
         }
-
     }
 }

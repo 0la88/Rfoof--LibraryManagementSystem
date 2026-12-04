@@ -1,6 +1,6 @@
-﻿namespace Rfoof_1.Models.Dtos
+﻿namespace Rfoof_1.Dtos
 {
-    public class AuthorDto
+    public class ReaderDto
     {
         public int Id { get; set; }
         public string Name { get; set; }
